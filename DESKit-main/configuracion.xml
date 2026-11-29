@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <simulacion>
-    <modelo><!-- ruta completa de la clase del modelo del sistema, por ejemplo ejercicio1.estadodelsistema.Ejercicio1 --></modelo>
-    <contadores><!-- ruta completa de la clase del contadores del sistema, por ejemplo ejercicio1.componentespropios.ContadoresEstadisticosEjercicio1 --></contadores>
-    <reporte><!-- ruta completa de la clase del reporte del sistema, por ejemplo ejercicio1.componentespropios.GeneradorDeReportesEjercicio1 --></reporte>
-    <libreria><!-- ruta completa de la clase de la libreria del sistema, por ejemplo ejercicio1.componentespropios.LibreriaDeRutinasEjercicio1 --></libreria>
+    <modelo>inscripcionCursado.EstadoDelSistemaEsp</modelo>
+    <contadores>inscripcionCursado.ContadoresEstadisticosEsp</contadores>
+    <reporte>inscripcionCursado.GeneradorDeReportesEsp</reporte>
+    <libreria>inscripcionCursado.LibreriaRutinasEsp</libreria>
     <eventoInicial>
-        <clase><!-- ruta completa de la clase del evento inicial del sistema, por ejemplo ejercicio1.eventos.EventoArribarACola --></clase>
-        <metodoTiempo><!-- nombre del metodo que genera el tiempo del evento inicial del sistema, por ejemplo tiempoEntreArribosSolicitudes --></metodoTiempo>
+        <!-- Evento técnico en t = 0: programa el primer arribo de cada tipo, la primera falla y la primera apertura -->
+        <clase>inscripcionCursado.InicioSimulacion</clase>
+        <metodoTiempo>tiempoInicioSimulacion</metodoTiempo>
     </eventoInicial>
     <condicionFin>
-        <tipo><!-- tipo de condicion de fin: tiempo o cantidad (notese el USO DE MINÚSCULAS) --></tipo>
-        <valor><!-- valor de la condicion de fin --></valor>
-        <metodoContador><!-- nombre del metodo que genera la cantidad del evento inicial del sistema, por ejemplo cantidadLlegadaClientes, en el caso que el tipo de condición de fin sea tiempo DEJAR ESTE CAMPO VACÍO --></metodoContador>
+        <!-- Cierre de Alumnado del día 5 (20:00) = Parametros.FIN_SIMULACION -->
+        <tipo>tiempo</tipo>
+        <valor>6480</valor>
+        <metodoContador></metodoContador>
     </condicionFin>
 </simulacion>

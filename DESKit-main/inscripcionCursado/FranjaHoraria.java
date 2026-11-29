@@ -1,12 +1,20 @@
 package inscripcionCursado;
-import java.time.LocalTime;
 
+/** Franja de atención de Alumnado, en minutos desde las 8:00 de cada día. */
 public class FranjaHoraria {
-    private LocalTime desde;
-    private LocalTime hasta;
+    private final double desde;
+    private final double hasta;
 
-    public FranjaHoraria(LocalTime desde, LocalTime hasta) {
+    public FranjaHoraria(double desde, double hasta) {
         this.desde = desde;
         this.hasta = hasta;
+    }
+
+    public double getDesde() {
+        return desde;
+    }
+
+    public double getHasta() {
+        return hasta;
     }
 }

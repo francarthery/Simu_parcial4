@@ -9,7 +9,8 @@ public class EstadoDelSistemaEsp extends EstadoDelSistema {
     public void inicializar() {
         this.servidorOnline = new ServidorOnline();
         this.cola = new Cola();
-        this.alumnado = new Alumnado(EstadoAlumnado.ABIERTO, 5, null);
+        // A las 8:00 (t = 0) Alumnado está cerrado: lo abre el evento Abre a las 10:00
+        this.alumnado = new Alumnado(EstadoAlumnado.CERRADO, Parametros.EMPLEADOS, Parametros.FRANJAS);
     }
 
     public ServidorOnline getServidorOnline() {
