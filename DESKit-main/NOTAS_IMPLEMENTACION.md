@@ -1,0 +1,89 @@
+# Notas de la implementación en DESKit (para el informe)
+
+## Parámetros en una clase estática
+
+Todos los parámetros y constantes del modelo están en una sola clase, `Parametros`, con
+los mismos valores que las propiedades del modelo en SIMIO. Todos los tiempos están en
+minutos y el reloj arranca en t = 0 a las 8:00 del día 1, cuando abre el SYSACAD.
+
+- Es una clase de constantes (`final`, con constructor privado y todos sus campos
+  `static final`), como `Math`. Al ser constantes que no cambian durante la corrida, no
+  hay estado global que se pueda modificar por error.
+- No se pasa por constructor (inyección de dependencias) porque DESKit crea el estado del
+  sistema, los contadores, la librería y el reporte por reflexión con el constructor vacío.
+- Solo dos clases leen `Parametros`:
+  - `EstadoDelSistemaEsp.inicializar()`, que arma las entidades y les pasa sus valores por
+    constructor (por ejemplo, la cantidad de empleados y las franjas de Alumnado).
+  - `LibreriaRutinasEsp`, que genera los valores aleatorios (tiempo de atención, tiempo
+    entre fallas, etc.).
+- Los eventos no leen `Parametros`: le piden los valores a la librería o a las entidades.
+  Así las rutinas quedan como en el MD, sin números sueltos, y si cambia una distribución
+  se toca un solo lugar.
+- Los factores experimentales (cantidad de empleados, factor de fallas y tiempo de
+  reparación) quedan con los valores del caso base. El diseño de experimentos se hace en
+  SIMIO.
+
+## Evento de inicio (`InicioSimulacion`)
+
+DESKit acepta un solo evento inicial (el que se indica en `configuracion.xml`) y la rutina
+de inicialización del estado del sistema no tiene acceso a la lista de eventos.
+
+Cada evento primario programa al que le sigue, así que el modelo se arma como cadenas que
+se alimentan solas. En este modelo hay cuatro cadenas independientes, y cada una necesita
+un primer evento:
+
+1. Arribos de alumnos de 1er año.
+2. Arribos de alumnos de años superiores.
+3. Fallas del servidor (Ocurre una falla → Termina la reparación → Ocurre una falla …).
+4. Horario de Alumnado (Abre → Termina la franja → Abre …).
+
+Por eso se agregó `InicioSimulacion`, un evento técnico que ocurre en t = 0 y solo
+programa el primer evento de cada cadena: el primer arribo de cada tipo, la primera falla
+y la primera apertura de Alumnado (t = 120, las 10:00). No cambia el estado del sistema ni
+corresponde a un evento del sistema real, por eso no figura en el MD.
+
+## Eventos implementados
+
+En la implementación, los eventos que el MD programa "en 0" se ejecutan dentro de la
+rutina que los provoca: ocurren en el mismo instante y son consecuencia directa de ese
+evento. El comportamiento es el mismo, y además se evita que otro evento que cae en el
+mismo instante se ejecute en el medio (por ejemplo, un alumno que llega justo cuando se
+libera un empleado y se "cuela" en la fila).
+
+| Clase | Rutina del MD | Absorbe a (eventos del MD en 0) |
+|---|---|---|
+| `InicioSimulacion` | — (evento técnico) | — |
+| `InicioEntradaAlSistema` | Inicio entrada al sistema | Fin entrada al sistema |
+| `IntentaInscripcionOnline` | Intenta inscripción online | — |
+| `LlegaAAlumnado` | Llega a Alumnado | Finaliza la incorporación de un Alumno (Cola) |
+| `FinDeAtencion` | Fin de atención | Finaliza la remoción de un Alumno (Cola) e Inicio de atención del siguiente |
+| `OcurreUnaFalla` | Ocurre una falla | — |
+| `TerminaReparacion` | Termina la reparación | — |
+| `Abre` | Abre | — |
+| `TerminaLaFranja` | Termina la franja | — |
+
+Los eventos secundarios del MD (Se inscribe online, Decide reintentar, Decide ir a
+Alumnado, Inicio de espera = Incorpora un Alumno, Inicio de atención, Remueve un Alumno,
+Comienza el cierre, Cierra) no tienen clase propia: son ramas dentro de la rutina del
+evento primario que los provoca.
+
+El primer intento online de un alumno de años superiores ocurre en el mismo instante en
+que entra al sistema, pero los reintentos sí son eventos programados. Para no duplicar la
+lógica, `IntentaInscripcionOnline` tiene un método `intentar(...)` que usan tanto su rutina
+como `InicioEntradaAlSistema`.
+
+## Otras decisiones
+
+- **Una sola clase de arribo para los dos tipos de alumno.** `InicioEntradaAlSistema`
+  recibe el tipo en el constructor y programa el próximo arribo del mismo tipo, como en el
+  MD (el tiempo entre arribos depende del Tipo).
+- **Momento de llegada a Alumnado.** Usa la misma lógica que el proceso `Calcular_Traslado`
+  de SIMIO. Se comparó con las fórmulas de SIMIO en 200.000 casos al azar a lo largo de
+  los 5 días y dio exactamente lo mismo.
+- **Llega a Alumnado no consulta si Alumnado está abierto, solo si hay empleados libres.**
+  El momento de llegada ya garantiza que nadie llega fuera de horario. Si un alumno llega
+  justo a las 10:00, "Abre" y "Llega a Alumnado" ocurren en el mismo instante y el orden
+  entre ellos no está garantizado.
+- **Semilla.** Los números aleatorios usan una semilla (por defecto 2026). Con la misma
+  semilla se repite la misma corrida, y se puede cambiar sin recompilar
+  (`java -Dsemilla=123 ...`) para correr réplicas.

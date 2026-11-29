@@ -118,7 +118,7 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
         // - Años superiores, con probabilidad q: llega tras el traslado; si Alumnado está cerrado, espera la apertura.
         // - Años superiores, con probabilidad 1 - q: llega en un momento al azar del horario del día siguiente.
         // Devuelve un valor del reloj; en el evento, t3 = momentoLlegadaAlumnado(...) - t.
-        if (tipo == TipoAlumno.PRIMER_AÑO) {
+        if (tipo == TipoAlumno.PRIMERO) {
             return alumnado.ajustarAlHorario(t);
         }
         if (vaEnProximaFranja()) {

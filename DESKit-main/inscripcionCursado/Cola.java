@@ -12,4 +12,15 @@ public class Cola {
         this.areaAcumulada = 0.0;
         this.tiempoUltimaActualizacion = 0.0;
     }
+
+    public void actualizarAreaAcumulada(Double tiempoActual) {
+        Double tiempoTranscurrido = tiempoActual - this.tiempoUltimaActualizacion;
+        this.areaAcumulada += alumnosCola.size() * tiempoTranscurrido;
+        this.tiempoUltimaActualizacion = tiempoActual;
+    }
+
+    public void encolar(Alumno alumno, Double tiempoActual) {
+        actualizarAreaAcumulada(tiempoActual);
+        alumnosCola.add(alumno);
+    }
 }

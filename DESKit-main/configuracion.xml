@@ -6,7 +6,7 @@
     <libreria>inscripcionCursado.LibreriaRutinasEsp</libreria>
     <eventoInicial>
         <!-- Evento técnico en t = 0: programa el primer arribo de cada tipo, la primera falla y la primera apertura -->
-        <clase>inscripcionCursado.InicioSimulacion</clase>
+        <clase>inscripcionCursado.eventos.InicioSimulacion</clase>
         <metodoTiempo>tiempoInicioSimulacion</metodoTiempo>
     </eventoInicial>
     <condicionFin>
