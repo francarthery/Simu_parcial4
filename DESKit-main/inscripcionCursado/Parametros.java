@@ -18,6 +18,8 @@ public final class Parametros {
 
     public static final int DIAS = 5;
     public static final double MINUTOS_POR_DIA = 1440;
+    // Hora real en la que arranca el reloj (8:00), en minutos desde la medianoche
+    public static final double HORA_INICIO_RELOJ = 8 * 60;
     // Horario de Alumnado, en minutos desde las 8:00 de cada día
     public static final List<FranjaHoraria> FRANJAS = List.of(
             new FranjaHoraria(120, 300),   // de 10:00 a 13:00
@@ -27,18 +29,24 @@ public final class Parametros {
     // Período pico: de 8:00 a 12:00 del día 1
     public static final double LIMITE_PICO = 240;
 
-    // Semilla de los números aleatorios. Para cambiarla sin recompilar: java -Dsemilla=123 ...
+    // Semilla de los números aleatorios. No es un factor: sirve para correr réplicas distintas
+    // y comparar con SIMIO sin recompilar, por ejemplo: java -Dsemilla=123 ...
     public static final long SEMILLA = Long.getLong("semilla", 2026);
 
-    // ---------------- Factores experimentales ----------------
-    // Se cambian sin recompilar, por ejemplo: java -Dempleados=3 -DfactorFallas=0.5 ...
-    public static final int EMPLEADOS = Integer.getInteger("empleados", 2);
+    // ---------------- Factores experimentales (caso base) ----------------
+    // El diseño de experimentos se hace en SIMIO; acá quedan los valores del caso base.
+    // Cantidad de empleados de Alumnado
+    public static final int EMPLEADOS = 2;
     // Tiempo entre fallas ~ Weibull(forma, escala * FACTOR_FALLAS) según el período vigente.
-    // FACTOR_FALLAS es el factor experimental: multiplica la escala de los dos períodos (como en SIMIO).
-    public static final double FACTOR_FALLAS = propiedad("factorFallas", 0.1);
+    // FACTOR_FALLAS multiplica la escala de los dos períodos (como en SIMIO).
+    public static final double FACTOR_FALLAS = 0.1;
     public static final double FORMA_FALLAS = 0.75;
     public static final double ESCALA_FALLA_PICO = 5;
     public static final double ESCALA_FALLA_RESTO = 100;
+    // Tiempo de reparación ~ Lognormal con los parámetros de la normal subyacente (ln X),
+    // igual que Random.Lognormal(normalMean, normalStdDev) de SIMIO
+    public static final double REPARACION_NORMAL_MEDIA = 3.254;
+    public static final double REPARACION_NORMAL_DESV = 2.288; // en SIMIO figura 2.88 (error de tipeo)
 
     // ---------------- Arribos: exponenciales, se cargan las medias (como en SIMIO) ----------------
     public static final double MEDIA_ARRIBO_PICO = 0.09375;   // años superiores, período pico
@@ -56,15 +64,4 @@ public final class Parametros {
     // ---------------- Alumnado ----------------
     // Tiempo de atención ~ Uniforme(min, max)
     public static final double TIEMPO_ATENCION_MIN = 1, TIEMPO_ATENCION_MAX = 15;
-
-    // ---------------- Reparación del servidor ----------------
-    // Tiempo de reparación ~ Lognormal con los parámetros de la normal subyacente (ln X),
-    // igual que Random.Lognormal(normalMean, normalStdDev) de SIMIO
-    public static final double REPARACION_NORMAL_MEDIA = 3.254;
-    public static final double REPARACION_NORMAL_DESV = 2.288; // en SIMIO figura 2.88 (error de tipeo)
-
-    private static double propiedad(String nombre, double porDefecto) {
-        String valor = System.getProperty(nombre); // Esto es para poder cambiar factores sin recompilar.
-        return valor == null ? porDefecto : Double.parseDouble(valor);
-    }
 }

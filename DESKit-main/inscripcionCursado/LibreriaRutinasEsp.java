@@ -112,6 +112,28 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
         return distUniforme(0, minutosAbierto);
     }
 
+    public double momentoLlegadaAlumnado(double t, TipoAlumno tipo, Alumnado alumnado) {
+        // Función "Momento de llegada a Alumnado" del MD. Misma lógica que el proceso Calcular_Traslado de SIMIO:
+        // - 1er año: sin traslado y siempre en la próxima franja.
+        // - Años superiores, con probabilidad q: llega tras el traslado; si Alumnado está cerrado, espera la apertura.
+        // - Años superiores, con probabilidad 1 - q: llega en un momento al azar del horario del día siguiente.
+        // Devuelve un valor del reloj; en el evento, t3 = momentoLlegadaAlumnado(...) - t.
+        if (tipo == TipoAlumno.PRIMER_AÑO) {
+            return alumnado.ajustarAlHorario(t);
+        }
+        if (vaEnProximaFranja()) {
+            return alumnado.ajustarAlHorario(t + tiempoTraslado());
+        }
+        return alumnado.momentoEnHorario(inicioDelDiaSiguiente(t), minutoDeAtencionDiaSiguiente());
+    }
+
+    private double inicioDelDiaSiguiente(double t) {
+        // Valor del reloj a las 8:00 del día calendario siguiente. Como en SIMIO, el día cambia a la medianoche:
+        // si intenta a las 3 de la mañana, el "día siguiente" es el que empieza la medianoche siguiente.
+        double diaCalendario = Math.floor((t + Parametros.HORA_INICIO_RELOJ) / Parametros.MINUTOS_POR_DIA);
+        return (diaCalendario + 1) * Parametros.MINUTOS_POR_DIA;
+    }
+
     public double tiempoAtencionAlumnado() {
         return distUniforme(Parametros.TIEMPO_ATENCION_MIN, Parametros.TIEMPO_ATENCION_MAX);
     }
