@@ -74,6 +74,41 @@ lo programa en 0 y lo ejecuta el núcleo del simulador, igual que los reintentos
 tiempos de arribo y de falla son continuos, que coincidan exactamente con el intento es
 prácticamente imposible, así que programarlo en 0 no cambia los resultados.
 
+## Fin de la simulación y cierre de las mediciones
+
+La simulación es terminante y corta por tiempo al cierre de Alumnado del día 5
+(t = 6480, `condicionFin` de tipo `tiempo` en `configuracion.xml`). Al terminar hay que
+"cerrar" las mediciones que se acumulan por tramos:
+
+- **Tiempo con el servidor caído.** Se acumula recién cuando termina cada reparación. Si
+  la simulación termina con el servidor caído (en el caso base pasa en casi todas las
+  corridas), esa última caída no estaría contada. En 200 corridas de prueba, sin contarla
+  el porcentaje de tiempo caído daba 69 %, y contándola, 95,5 %.
+- **Área bajo la longitud de la cola.** Se acumula cada vez que cambia la cantidad de
+  alumnos en la cola, así que falta el último tramo hasta el final.
+
+Además, `GeneradorDeReportes` solo recibe los contadores estadísticos, así que el reporte
+no puede leer el servidor ni la cola. Por eso, al terminar, los valores se pasan a los
+contadores.
+
+**Dónde se cierran.** El fin de la simulación coincide con el último "Termina la franja"
+(día 5, 20:00). En esa rutina, si no queda otra franja dentro de la simulación, no se
+programa una nueva apertura (igual que en el MD) y se llama a `cerrarMediciones(...)`, que
+guarda en los contadores el tiempo caído (contando la caída en curso), el área de la cola
+y el instante del cierre.
+
+**Por qué no un evento de fin aparte.** Se probó agregar un evento "Fin de la simulación"
+en t = 6480, pero en ese mismo instante ocurre "Termina la franja" del día 5. DESKit
+desempata comparando el tiempo que le falta a cada evento, que se calcula restando saltos
+uno por uno, así que el orden depende de errores de redondeo. En 2000 corridas de prueba
+salió primero cada uno la mitad de las veces, y si salía primero "Termina la franja", la
+simulación terminaba sin ejecutar el evento de fin. Cerrar en el último "Termina la
+franja" evita el empate, porque en t = 6480 hay un solo evento.
+
+**Mediciones congeladas.** Por los mismos errores de redondeo, a veces el reloj queda
+apenas por debajo de 6480 y DESKit ejecuta un evento más antes de cortar. Para que ese
+evento no sume nada, después del cierre los contadores ignoran cualquier registro nuevo.
+
 ## Otras decisiones
 
 - **Una sola clase de arribo para los dos tipos de alumno.** `InicioEntradaAlSistema`

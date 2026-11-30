@@ -4,6 +4,8 @@ import des.EstadoDelSistema;
 import des.Evento;
 import des.LibreriaDeRutinas;
 import des.ListaDeEventos;
+import inscripcionCursado.Alumnado;
+import inscripcionCursado.EstadoDelSistemaEsp;
 
 /**
  * Rutina de evento "Abre" (MD - Alumnado).
@@ -18,6 +20,12 @@ public class Abre extends Evento {
     @Override
     public void rutinaDeEvento(EstadoDelSistema modelo, ContadoresEstadisticos contadores,
             ListaDeEventos eventos, LibreriaDeRutinas libreria) {
-        // TODO
+
+        EstadoDelSistemaEsp modeloEsp = (EstadoDelSistemaEsp) modelo;
+        double t = getTiempoDeOcurrencia();
+        Alumnado alumnado = modeloEsp.getAlumnado();
+
+        alumnado.abrir();
+        eventos.agregar(new TerminaLaFranja(alumnado.finDeFranja(t) - t)); // t7
     }
 }

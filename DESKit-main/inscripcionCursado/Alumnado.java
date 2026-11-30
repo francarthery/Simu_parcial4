@@ -14,6 +14,44 @@ public class Alumnado {
         this.horarios = horarios;
     }
 
+    public void abrir() {
+        this.estado = EstadoAlumnado.ABIERTO;
+    }
+
+    public void comenzarCierre() {
+        this.estado = EstadoAlumnado.CERRANDO;
+    }
+
+    public void cerrar() {
+        this.estado = EstadoAlumnado.CERRADO;
+    }
+
+    public EstadoAlumnado getEstado() {
+        return estado;
+    }
+
+    public boolean todosLosEmpleadosLibres() {
+        return cantidadEmpleadosDisponibles == cantidadEmpleados;
+    }
+
+    public boolean hayEmpleadosLibres() {
+        return cantidadEmpleadosDisponibles > 0;
+    }
+
+    public void ocuparEmpleado() {
+        if (cantidadEmpleadosDisponibles == 0) {
+            throw new IllegalStateException("No hay empleados libres para ocupar");
+        }
+        cantidadEmpleadosDisponibles--;
+    }
+
+    public void liberarEmpleado() {
+        if (cantidadEmpleadosDisponibles == cantidadEmpleados) {
+            throw new IllegalStateException("No hay empleados ocupados para liberar");
+        }
+        cantidadEmpleadosDisponibles++;
+    }
+
     // ---------------- Horario de atención ----------------
     // Los tiempos son valores del reloj. Las franjas se repiten todos los días a partir de las 8:00
     // (t = 0, 1440, 2880, ...). Fines de semana no hay: los 5 días son hábiles y seguidos.
@@ -43,15 +81,18 @@ public class Alumnado {
         }
     }
 
-    /** Hora de fin de la franja (MD): cuándo termina la franja que contiene a t. */
+    /**
+     * Hora de fin de la franja (MD): cuándo termina la franja que contiene a t. Si t queda apenas
+     * antes de una apertura (el reloj acumula errores de redondeo), devuelve el fin de esa franja.
+     */
     public double finDeFranja(double t) {
-        double inicioDia = inicioDelDia(t);
-        for (FranjaHoraria franja : horarios) {
-            if (t >= inicioDia + franja.getDesde() && t < inicioDia + franja.getHasta()) {
-                return inicioDia + franja.getHasta();
+        for (double inicioDia = inicioDelDia(t); ; inicioDia += Parametros.MINUTOS_POR_DIA) {
+            for (FranjaHoraria franja : horarios) {
+                if (inicioDia + franja.getHasta() > t) {
+                    return inicioDia + franja.getHasta();
+                }
             }
         }
-        throw new IllegalStateException("t = " + t + " no está dentro de una franja de atención");
     }
 
     /**

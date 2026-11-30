@@ -19,6 +19,18 @@ public class Alumno {
         this.estadoInscripcion = EstadoInscripcion.INSCRIPTO;
     }
 
+    public void llegarAAlumnado(double hora) {
+        this.horaLlegadaAlumnado = hora;
+    }
+
+    public void iniciarAtencion(double hora) {
+        this.horaInicioAtencion = hora;
+    }
+
+    public double tiempoDeEsperaEnCola() {
+        return horaInicioAtencion - horaLlegadaAlumnado; //Es 0 si lo atienden apenas llega
+    }
+
     public TipoAlumno getTipoAlumno() {
         return tipoAlumno;
     }
@@ -33,5 +45,13 @@ public class Alumno {
 
     public EstadoInscripcion getEstadoInscripcion() {
         return estadoInscripcion;
+    }
+
+    public Double getHoraLlegadaAlumnado() {
+        return horaLlegadaAlumnado;
+    }
+
+    public Double getHoraInicioAtencion() {
+        return horaInicioAtencion;
     }
 }

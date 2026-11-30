@@ -23,4 +23,17 @@ public class Cola {
         actualizarAreaAcumulada(tiempoActual);
         alumnosCola.add(alumno);
     }
+
+    public Alumno desencolar(Double tiempoActual) {
+        actualizarAreaAcumulada(tiempoActual);
+        return alumnosCola.poll();
+    }
+
+    public boolean estaVacia() {
+        return alumnosCola.isEmpty();
+    }
+
+    public double areaAcumuladaHasta(Double tiempoActual) {
+        return areaAcumulada + alumnosCola.size() * (tiempoActual - tiempoUltimaActualizacion); //Suma el tramo desde la última actualización
+    }
 }

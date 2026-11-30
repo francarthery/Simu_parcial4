@@ -11,9 +11,16 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
     private int cantidadAlumnosArribadosSuperior;
     private int cantidadAlumnosInscriptosTotal; // Suma cuando el alumno queda inscripto
     // No inscriptos al cierre del día 5 = Parametros.TOTAL_ALUMNOS - cantidadAlumnosInscriptosTotal.
-    // La longitud promedio de la cola se calcula desde Cola y el % de tiempo caído desde ServidorOnline.
+    private double tiempoServidorCaido; // Se guarda al cerrar las mediciones, contando la caída en curso
+    private double areaCola; // Se guarda al cerrar las mediciones. Longitud promedio = areaCola / tiempoFinMediciones
+    private double tiempoFinMediciones;
+    private boolean medicionesCerradas; // Después del cierre no se registra nada más
 
     public void inicializar() {
+        this.tiempoServidorCaido = 0;
+        this.areaCola = 0;
+        this.tiempoFinMediciones = 0;
+        this.medicionesCerradas = false;
         this.sumaTiemposHastaQuedarInscripto = 0;
         this.sumaTiempoEnCola = 0;
         this.cantidadAlumnosAtendidosAlumnado = 0;
@@ -24,7 +31,17 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
         this.cantidadAlumnosArribadosSuperior = 0;
     }
 
+    public void cerrarMediciones(ServidorOnline servidor, Cola cola, double tiempoActual) {
+        this.tiempoServidorCaido = servidor.tiempoCaidoHasta(tiempoActual);
+        this.areaCola = cola.areaAcumuladaHasta(tiempoActual);
+        this.tiempoFinMediciones = tiempoActual;
+        this.medicionesCerradas = true;
+    }
+
     public void registrarArribo(TipoAlumno tipo) {
+        if (medicionesCerradas) {
+            return;
+        }
         this.cantidadAlumnosArribados++;
         if (tipo == TipoAlumno.PRIMERO) {
             this.cantidadAlumnosArribadosPrimero++;
@@ -34,6 +51,9 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
     }
 
     public void registrarInscripcion(double tiempoHastaQuedarInscripto, boolean esDia1) {
+        if (medicionesCerradas) {
+            return;
+        }
         this.sumaTiemposHastaQuedarInscripto += tiempoHastaQuedarInscripto;
         this.cantidadAlumnosInscriptosTotal++;
         if (esDia1) {
@@ -42,6 +62,9 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
     }
 
     public void registrarInicioAtencion(double tiempoEnCola) {
+        if (medicionesCerradas) {
+            return;
+        }
         this.sumaTiempoEnCola += tiempoEnCola;
         this.cantidadAlumnosAtendidosAlumnado++;
     }
@@ -76,5 +99,21 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
 
     public int getCantidadAlumnosInscriptosTotal() {
         return cantidadAlumnosInscriptosTotal;
+    }
+
+    public double getTiempoServidorCaido() {
+        return tiempoServidorCaido;
+    }
+
+    public double getAreaCola() {
+        return areaCola;
+    }
+
+    public double getTiempoFinMediciones() {
+        return tiempoFinMediciones;
+    }
+
+    public boolean isMedicionesCerradas() {
+        return medicionesCerradas;
     }
 }

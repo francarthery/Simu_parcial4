@@ -4,6 +4,8 @@ import des.EstadoDelSistema;
 import des.Evento;
 import des.LibreriaDeRutinas;
 import des.ListaDeEventos;
+import inscripcionCursado.EstadoDelSistemaEsp;
+import inscripcionCursado.LibreriaRutinasEsp;
 
 /**
  * Rutina de evento "Termina la reparación" (MD - Servidor Online).
@@ -18,6 +20,12 @@ public class TerminaReparacion extends Evento {
     @Override
     public void rutinaDeEvento(EstadoDelSistema modelo, ContadoresEstadisticos contadores,
             ListaDeEventos eventos, LibreriaDeRutinas libreria) {
-        // TODO
+        
+        EstadoDelSistemaEsp modeloEsp = (EstadoDelSistemaEsp) modelo;
+        LibreriaRutinasEsp libreriaEsp = (LibreriaRutinasEsp) libreria;
+        double t = getTiempoDeOcurrencia();
+            
+        modeloEsp.getServidorOnline().reparar(t);
+        eventos.agregar(new OcurreUnaFalla(libreriaEsp.tiempoEntreFallas(t)));
     }
 }
