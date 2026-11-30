@@ -14,4 +14,24 @@ public class Alumno {
         this.estadoInscripcion = EstadoInscripcion.NO_INSCRIPTO;
     }
 
+    public void inscribir(double hora) {
+        this.horaInscripcion = hora;
+        this.estadoInscripcion = EstadoInscripcion.INSCRIPTO;
+    }
+
+    public TipoAlumno getTipoAlumno() {
+        return tipoAlumno;
+    }
+
+    public Double getHoraArribo() {
+        return horaArribo;
+    }
+
+    public Double getHoraInscripcion() {
+        return horaInscripcion;
+    }
+
+    public EstadoInscripcion getEstadoInscripcion() {
+        return estadoInscripcion;
+    }
 }

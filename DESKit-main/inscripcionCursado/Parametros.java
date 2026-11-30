@@ -28,6 +28,8 @@ public final class Parametros {
     public static final double FIN_SIMULACION = (DIAS - 1) * MINUTOS_POR_DIA + 720;
     // Período pico: de 8:00 a 12:00 del día 1
     public static final double LIMITE_PICO = 240;
+    // Fin del día 1 (medianoche), para contar los inscriptos del día 1
+    public static final double FIN_DIA_1 = 960;
 
     // Semilla de los números aleatorios. No es un factor: sirve para correr réplicas distintas
     // y comparar con SIMIO sin recompilar, por ejemplo: java -Dsemilla=123 ...

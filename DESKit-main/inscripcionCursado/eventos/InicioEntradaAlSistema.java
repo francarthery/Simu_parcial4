@@ -8,6 +8,8 @@ import inscripcionCursado.TipoAlumno;
 import inscripcionCursado.EstadoDelSistemaEsp;
 import inscripcionCursado.Alumno;
 import inscripcionCursado.LibreriaRutinasEsp;
+import inscripcionCursado.ContadoresEstadisticosEsp;
+import inscripcionCursado.Parametros;
 
 /**
  * Rutina de evento "Inicio entrada al sistema" (MD - Alumno). Absorbe a "Fin entrada al sistema".
@@ -28,18 +30,31 @@ public class InicioEntradaAlSistema extends Evento {
         
         EstadoDelSistemaEsp modeloEsp = (EstadoDelSistemaEsp) modelo;
         LibreriaRutinasEsp libreriaEsp = (LibreriaRutinasEsp) libreria;
-        Double t = getTiempoDeOcurrencia();
+        ContadoresEstadisticosEsp contadoresEsp = (ContadoresEstadisticosEsp) contadores;
+        double t = getTiempoDeOcurrencia();
 
         Alumno nuevoAlumno = new Alumno(tipo, t);
-        modeloEsp.getCola().encolar(nuevoAlumno, t);
+        contadoresEsp.registrarArribo(tipo);
 
-        if(tipo == TipoAlumno.PRIMERO) {
-            LlegaAAlumnado eventoLlega = new LlegaAAlumnado(0, nuevoAlumno); //hacer libreria para entrada
-            eventos.agregar(eventoLlega); //
+        if (tipo == TipoAlumno.PRIMERO) {
+            double llegada = libreriaEsp.momentoLlegadaAlumnado(t, tipo, modeloEsp.getAlumnado()); //proxima franja apertura
+            eventos.agregar(new LlegaAAlumnado(llegada - t, nuevoAlumno)); // t3
         } else {
-            eventos.agregar(new InicioEntradaAlSistema(((LibreriaRutinasEsp)libreria).tiempoEntreArribosSuperiores(t), TipoAlumno.REGULAR));
             eventos.agregar(new IntentaInscripcionOnline(0, nuevoAlumno));
         }
-        
+
+        //programa el próximo arribo del mismo tipo si todavía faltan alumnos de ese tipo
+        int arribados;
+        int total;
+        if (tipo == TipoAlumno.PRIMERO) {
+            arribados = contadoresEsp.getCantidadAlumnosArribadosPrimero();
+            total = Parametros.CANT_ALUMNOS_PRIMERO;
+        } else {
+            arribados = contadoresEsp.getCantidadAlumnosArribadosSuperior();
+            total = Parametros.CANT_ALUMNOS_SUPERIORES;
+        }
+        if (arribados < total) {
+            eventos.agregar(new InicioEntradaAlSistema(libreriaEsp.tiempoEntreArribos(tipo, t), tipo)); // t1
+        }
     }
 }

@@ -4,7 +4,6 @@ import des.EstadoDelSistema;
 import des.Evento;
 import des.LibreriaDeRutinas;
 import des.ListaDeEventos;
-import inscripcionCursado.Alumno;
 import inscripcionCursado.TipoAlumno;
 import inscripcionCursado.EstadoDelSistemaEsp;
 import inscripcionCursado.LibreriaRutinasEsp;
@@ -27,12 +26,12 @@ public class InicioSimulacion extends Evento {
         // TODO
         EstadoDelSistemaEsp modeloEsp = (EstadoDelSistemaEsp) modelo;
         LibreriaRutinasEsp libreriaEsp = (LibreriaRutinasEsp) libreria;
-        Double t = getTiempoDeOcurrencia();
+        double t = getTiempoDeOcurrencia();
 
         eventos.agregar(new InicioEntradaAlSistema(libreriaEsp.tiempoEntreArribosPrimero(), TipoAlumno.PRIMERO));
         eventos.agregar(new InicioEntradaAlSistema(libreriaEsp.tiempoEntreArribosSuperiores(t), TipoAlumno.REGULAR));
         eventos.agregar(new OcurreUnaFalla(libreriaEsp.tiempoEntreFallas(t)));
-        eventos.agregar(new Abre(modeloEsp.getAlumnado().proximaApertura(t)));
+        eventos.agregar(new Abre(modeloEsp.getAlumnado().proximaApertura(t) - t));
         System.out.println("Primeros eventos programados");
     }
 }

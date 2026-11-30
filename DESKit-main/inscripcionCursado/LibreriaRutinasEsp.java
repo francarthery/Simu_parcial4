@@ -71,6 +71,11 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
         return t < Parametros.LIMITE_PICO;
     }
 
+    public double tiempoEntreArribos(TipoAlumno tipo, double t) {
+        // Tiempo entre arribos (t1 del MD) según el Tipo de alumno y el período vigente
+        return tipo == TipoAlumno.PRIMERO ? tiempoEntreArribosPrimero() : tiempoEntreArribosSuperiores(t);
+    }
+
     public double tiempoEntreArribosPrimero() {
         // Exponencial: lambda = 1 / media
         return distExponencial(1 / Parametros.MEDIA_ARRIBO_PRIMERO);

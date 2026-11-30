@@ -7,6 +7,8 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
     private int cantidadAlumnosAtendidosAlumnado; // Alumnos que empezaron a ser atendidos (divide a sumaTiempoEnCola)
     private int cantidadAlumnosInscriptosDia1;
     private int cantidadAlumnosArribados; // Suma cuando el alumno entra al sistema
+    private int cantidadAlumnosArribadosPrimero;
+    private int cantidadAlumnosArribadosSuperior;
     private int cantidadAlumnosInscriptosTotal; // Suma cuando el alumno queda inscripto
     // No inscriptos al cierre del día 5 = Parametros.TOTAL_ALUMNOS - cantidadAlumnosInscriptosTotal.
     // La longitud promedio de la cola se calcula desde Cola y el % de tiempo caído desde ServidorOnline.
@@ -18,10 +20,17 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
         this.cantidadAlumnosInscriptosDia1 = 0;
         this.cantidadAlumnosArribados = 0;
         this.cantidadAlumnosInscriptosTotal = 0;
+        this.cantidadAlumnosArribadosPrimero = 0;
+        this.cantidadAlumnosArribadosSuperior = 0;
     }
 
-    public void registrarArribo() {
+    public void registrarArribo(TipoAlumno tipo) {
         this.cantidadAlumnosArribados++;
+        if (tipo == TipoAlumno.PRIMERO) {
+            this.cantidadAlumnosArribadosPrimero++;
+        } else {
+            this.cantidadAlumnosArribadosSuperior++;
+        }
     }
 
     public void registrarInscripcion(double tiempoHastaQuedarInscripto, boolean esDia1) {
@@ -55,6 +64,14 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
 
     public int getCantidadAlumnosArribados() {
         return cantidadAlumnosArribados;
+    }
+
+    public int getCantidadAlumnosArribadosPrimero() {
+        return cantidadAlumnosArribadosPrimero;
+    }
+
+    public int getCantidadAlumnosArribadosSuperior() {
+        return cantidadAlumnosArribadosSuperior;
     }
 
     public int getCantidadAlumnosInscriptosTotal() {

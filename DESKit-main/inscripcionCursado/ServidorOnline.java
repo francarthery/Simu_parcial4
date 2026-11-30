@@ -11,4 +11,8 @@ public class ServidorOnline {
         this.tiempoInicioCaida = 0.0; //Cuidado: este valor se setea cuando el servidor cae, no al inicio de la simulación
     }
 
+    public boolean estaDisponible() {
+        return estado == EstadoServidor.FUNCIONANDO;
+    }
+
 }

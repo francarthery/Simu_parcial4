@@ -44,11 +44,11 @@ corresponde a un evento del sistema real, por eso no figura en el MD.
 
 ## Eventos implementados
 
-En la implementación, los eventos que el MD programa "en 0" se ejecutan dentro de la
-rutina que los provoca: ocurren en el mismo instante y son consecuencia directa de ese
-evento. El comportamiento es el mismo, y además se evita que otro evento que cae en el
-mismo instante se ejecute en el medio (por ejemplo, un alumno que llega justo cuando se
-libera un empleado y se "cuela" en la fila).
+En la implementación, los eventos que el MD programa "en 0" y que no tienen sentido como
+eventos aparte se ejecutan dentro de la rutina que los provoca: ocurren en el mismo
+instante y son consecuencia directa de ese evento. El comportamiento es el mismo, y además
+se evita que otro evento que cae en el mismo instante se ejecute en el medio (por ejemplo,
+un alumno que llega justo cuando se libera un empleado y se "cuela" en la fila).
 
 | Clase | Rutina del MD | Absorbe a (eventos del MD en 0) |
 |---|---|---|
@@ -67,10 +67,12 @@ Alumnado, Inicio de espera = Incorpora un Alumno, Inicio de atención, Remueve u
 Comienza el cierre, Cierra) no tienen clase propia: son ramas dentro de la rutina del
 evento primario que los provoca.
 
-El primer intento online de un alumno de años superiores ocurre en el mismo instante en
-que entra al sistema, pero los reintentos sí son eventos programados. Para no duplicar la
-lógica, `IntentaInscripcionOnline` tiene un método `intentar(...)` que usan tanto su rutina
-como `InicioEntradaAlSistema`.
+"Intenta inscripción online" es distinto: en el MD es un evento primario con rutina propia,
+y los reintentos son eventos programados. Por eso, aunque el primer intento ocurre en el
+mismo instante en que el alumno de años superiores entra al sistema, `InicioEntradaAlSistema`
+lo programa en 0 y lo ejecuta el núcleo del simulador, igual que los reintentos. Como los
+tiempos de arribo y de falla son continuos, que coincidan exactamente con el intento es
+prácticamente imposible, así que programarlo en 0 no cambia los resultados.
 
 ## Otras decisiones
 

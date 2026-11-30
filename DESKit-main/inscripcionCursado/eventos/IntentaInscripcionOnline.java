@@ -8,6 +8,7 @@ import inscripcionCursado.Alumno;
 import inscripcionCursado.ContadoresEstadisticosEsp;
 import inscripcionCursado.EstadoDelSistemaEsp;
 import inscripcionCursado.LibreriaRutinasEsp;
+import inscripcionCursado.Parametros;
 
 /**
  * Rutina de evento "Intenta inscripción online" (MD - Alumno).
@@ -25,15 +26,22 @@ public class IntentaInscripcionOnline extends Evento {
     @Override
     public void rutinaDeEvento(EstadoDelSistema modelo, ContadoresEstadisticos contadores,
             ListaDeEventos eventos, LibreriaDeRutinas libreria) {
-        // TODO: llamar a intentar(...)
-    }
 
-    /**
-     * Lógica del intento online. La usan esta rutina (reintentos) e InicioEntradaAlSistema
-     * (primer intento, que ocurre en el mismo instante en que el alumno entra al sistema).
-     */
-    static void intentar(Alumno alumno, double t, EstadoDelSistemaEsp modelo, ContadoresEstadisticosEsp contadores,
-            ListaDeEventos eventos, LibreriaRutinasEsp libreria) {
-        // TODO
+        EstadoDelSistemaEsp modeloEsp = (EstadoDelSistemaEsp) modelo;
+        LibreriaRutinasEsp libreriaEsp = (LibreriaRutinasEsp) libreria;
+        ContadoresEstadisticosEsp contadoresEsp = (ContadoresEstadisticosEsp) contadores;
+        double t = getTiempoDeOcurrencia();
+
+        if (modeloEsp.getServidorOnline().estaDisponible()) {
+            //se inscribe online
+            alumno.inscribir(t);
+            contadoresEsp.registrarInscripcion(t - alumno.getHoraArribo(), t < Parametros.FIN_DIA_1);
+        } else if (libreriaEsp.decideReintentar()) {
+            eventos.agregar(new IntentaInscripcionOnline(libreriaEsp.tiempoEntreReintentos(), alumno)); // t2
+        } else {
+            //decide ir a alumnado
+            double llegada = libreriaEsp.momentoLlegadaAlumnado(t, alumno.getTipoAlumno(), modeloEsp.getAlumnado());
+            eventos.agregar(new LlegaAAlumnado(llegada - t, alumno)); // t3
+        }
     }
 }
