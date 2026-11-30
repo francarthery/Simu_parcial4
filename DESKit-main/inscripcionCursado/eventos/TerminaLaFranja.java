@@ -5,7 +5,6 @@ import des.Evento;
 import des.LibreriaDeRutinas;
 import des.ListaDeEventos;
 import inscripcionCursado.Alumnado;
-import inscripcionCursado.ContadoresEstadisticosEsp;
 import inscripcionCursado.EstadoDelSistemaEsp;
 import inscripcionCursado.Parametros;
 
@@ -13,7 +12,7 @@ import inscripcionCursado.Parametros;
  * Rutina de evento "Termina la franja" (MD - Alumnado).
  * Secundarios: "Comienza el cierre" si quedan alumnos en la cola o siendo atendidos,
  * o "Cierra" si no queda nadie. Se programa "Abre" en t8.
- * Si era la última franja de la simulación, no se programa otra apertura y se cierran las mediciones.
+ * Si era la última franja de la simulación, no se programa otra apertura.
  */
 public class TerminaLaFranja extends Evento {
 
@@ -26,7 +25,6 @@ public class TerminaLaFranja extends Evento {
             ListaDeEventos eventos, LibreriaDeRutinas libreria) {
 
         EstadoDelSistemaEsp modeloEsp = (EstadoDelSistemaEsp) modelo;
-        ContadoresEstadisticosEsp contadoresEsp = (ContadoresEstadisticosEsp) contadores;
         double t = getTiempoDeOcurrencia();
         Alumnado alumnado = modeloEsp.getAlumnado();
 
@@ -38,11 +36,9 @@ public class TerminaLaFranja extends Evento {
         }
 
         double proximaApertura = alumnado.proximaApertura(t);
-        if (proximaApertura > Parametros.FIN_SIMULACION) {
-            //era la última franja: termina la simulación y se cierran las mediciones
-            contadoresEsp.cerrarMediciones(modeloEsp.getServidorOnline(), modeloEsp.getCola(), t);
-        } else {
+        if (proximaApertura < Parametros.FIN_SIMULACION) {
             eventos.agregar(new Abre(proximaApertura - t)); // t8
         }
+        //si era la última franja de la simulación no se programa otra apertura
     }
 }

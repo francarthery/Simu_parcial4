@@ -19,7 +19,7 @@ minutos y el reloj arranca en t = 0 a las 8:00 del día 1, cuando abre el SYSACA
 - Los eventos no leen `Parametros`: le piden los valores a la librería o a las entidades.
   Así las rutinas quedan como en el MD, sin números sueltos, y si cambia una distribución
   se toca un solo lugar.
-- Los factores experimentales (cantidad de empleados, factor de fallas y tiempo de
+- Los factores experimentales (cantidad de empleados, factor de confiabilidad y tiempo de
   reparación) quedan con los valores del caso base. El diseño de experimentos se hace en
   SIMIO.
 
@@ -39,7 +39,8 @@ un primer evento:
 
 Por eso se agregó `InicioSimulacion`, un evento técnico que ocurre en t = 0 y solo
 programa el primer evento de cada cadena: el primer arribo de cada tipo, la primera falla
-y la primera apertura de Alumnado (t = 120, las 10:00). No cambia el estado del sistema ni
+y la primera apertura de Alumnado (t = 120, las 10:00). También programa `FinSimulacion`
+(ver más abajo). No cambia el estado del sistema ni
 corresponde a un evento del sistema real, por eso no figura en el MD.
 
 ## Eventos implementados
@@ -61,6 +62,7 @@ un alumno que llega justo cuando se libera un empleado y se "cuela" en la fila).
 | `TerminaReparacion` | Termina la reparación | — |
 | `Abre` | Abre | — |
 | `TerminaLaFranja` | Termina la franja | — |
+| `FinSimulacion` | — (evento técnico) | — |
 
 Los eventos secundarios del MD (Se inscribe online, Decide reintentar, Decide ir a
 Alumnado, Inicio de espera = Incorpora un Alumno, Inicio de atención, Remueve un Alumno,
@@ -76,8 +78,10 @@ prácticamente imposible, así que programarlo en 0 no cambia los resultados.
 
 ## Fin de la simulación y cierre de las mediciones
 
-La simulación es terminante y corta por tiempo al cierre de Alumnado del día 5
-(t = 6480, `condicionFin` de tipo `tiempo` en `configuracion.xml`). Al terminar hay que
+La simulación es terminante y corta por tiempo a la medianoche del día 5 (t = 6720,
+`condicionFin` de tipo `tiempo` en `configuracion.xml`), igual que en SIMIO, donde dura
+112 horas desde las 8:00 del día 1. El SYSACAD sigue funcionando después de que cierra
+Alumnado, así que el día 5 termina a la medianoche y no a las 20:00. Al terminar hay que
 "cerrar" las mediciones que se acumulan por tramos:
 
 - **Tiempo con el servidor caído.** Se acumula recién cuando termina cada reparación. Si
@@ -91,22 +95,24 @@ Además, `GeneradorDeReportes` solo recibe los contadores estadísticos, así qu
 no puede leer el servidor ni la cola. Por eso, al terminar, los valores se pasan a los
 contadores.
 
-**Dónde se cierran.** El fin de la simulación coincide con el último "Termina la franja"
-(día 5, 20:00). En esa rutina, si no queda otra franja dentro de la simulación, no se
-programa una nueva apertura (igual que en el MD) y se llama a `cerrarMediciones(...)`, que
-guarda en los contadores el tiempo caído (contando la caída en curso), el área de la cola
-y el instante del cierre.
+**Dónde se cierran: evento `FinSimulacion`.** `InicioSimulacion` programa un evento técnico,
+`FinSimulacion`, en t = 6720. Su rutina llama a `cerrarMediciones(...)`, que guarda en los
+contadores el tiempo caído (contando la caída en curso), el área de la cola y el instante
+del cierre. Como `InicioSimulacion`, no corresponde a un evento del sistema real y no
+figura en el MD.
 
-**Por qué no un evento de fin aparte.** Se probó agregar un evento "Fin de la simulación"
-en t = 6480, pero en ese mismo instante ocurre "Termina la franja" del día 5. DESKit
-desempata comparando el tiempo que le falta a cada evento, que se calcula restando saltos
-uno por uno, así que el orden depende de errores de redondeo. En 2000 corridas de prueba
-salió primero cada uno la mitad de las veces, y si salía primero "Termina la franja", la
-simulación terminaba sin ejecutar el evento de fin. Cerrar en el último "Termina la
-franja" evita el empate, porque en t = 6480 hay un solo evento.
+**Por qué funciona el evento aparte.** En t = 6720 no hay ningún otro evento programado de
+antemano: el último "Termina la franja" es a las 20:00 (t = 6480) y la siguiente apertura
+sería al día siguiente. Los demás eventos tienen tiempos continuos, así que coincidir
+exactamente con 6720 es prácticamente imposible. Esto importa porque DESKit desempata
+comparando el tiempo que le falta a cada evento, que se calcula restando saltos uno por
+uno, y el orden queda librado a errores de redondeo. En una versión anterior el fin era a
+las 20:00 y coincidía con el último "Termina la franja": en 2000 corridas de prueba salía
+primero cada uno la mitad de las veces, y si salía primero "Termina la franja" la
+simulación cortaba sin ejecutar el evento de fin.
 
 **Mediciones congeladas.** Por los mismos errores de redondeo, a veces el reloj queda
-apenas por debajo de 6480 y DESKit ejecuta un evento más antes de cortar. Para que ese
+apenas por debajo de 6720 y DESKit ejecuta un evento más antes de cortar. Para que ese
 evento no sume nada, después del cierre los contadores ignoran cualquier registro nuevo.
 
 ## Otras decisiones
@@ -121,6 +127,22 @@ evento no sume nada, después del cierre los contadores ignoran cualquier regist
   El momento de llegada ya garantiza que nadie llega fuera de horario. Si un alumno llega
   justo a las 10:00, "Abre" y "Llega a Alumnado" ocurren en el mismo instante y el orden
   entre ellos no está garantizado.
+- **Tiempo hasta quedar inscripto.** Se mide desde el primer intento, como en SIMIO
+  (`Tiempo_prom_desde_1er_intento_a_Inscribirse`). Para los alumnos de años superiores el
+  primer intento es cuando entran al sistema (intentan online en ese mismo instante). Para
+  los de 1er año es cuando llegan a Alumnado, así que no se cuenta la espera hasta que
+  abre (por ejemplo, el que "arriba" a las 3 de la mañana empieza a contar a las 10:00).
+- **Primer arribo de cada tipo a las 8:00.** El primer alumno de 1er año y el primero de
+  años superiores llegan en t = 0, como en SIMIO (el *Time Offset* de los dos Sources es 0).
+  Los siguientes llegan según el tiempo entre arribos.
+- **Porcentajes sobre los alumnos que llegaron.** El porcentaje de inscriptos al fin del
+  día 1 y el de no inscriptos al cierre del día 5 se calculan sobre los alumnos que
+  llegaron al sistema durante la simulación, igual que en SIMIO (`TotalAlumnos`). Con los
+  tiempos entre arribos de 1er año, no todos los 469 alumnos alcanzan a llegar en los 5 días.
+- **Alumnado atiende a toda la fila al terminar la franja.** No ingresan alumnos nuevos,
+  pero se sigue atendiendo hasta vaciar la fila, aunque eso se extienda fuera del horario.
+  Es lo mismo que hace SIMIO, donde el Server de Alumnado tiene capacidad fija y el horario
+  solo actúa sobre los momentos de llegada.
 - **Semilla.** Los números aleatorios usan una semilla (por defecto 2026). Con la misma
   semilla se repite la misma corrida, y se puede cambiar sin recompilar
   (`java -Dsemilla=123 ...`) para correr réplicas.

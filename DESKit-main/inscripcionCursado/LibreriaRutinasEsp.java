@@ -146,7 +146,7 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     public double tiempoEntreFallas(double t) {
         // Weibull con la escala del período vigente, multiplicada por el factor experimental
         double escala = esPeriodoPico(t) ? Parametros.ESCALA_FALLA_PICO : Parametros.ESCALA_FALLA_RESTO;
-        return distWeibull(Parametros.FORMA_FALLAS, escala * Parametros.FACTOR_FALLAS);
+        return distWeibull(Parametros.FORMA_FALLAS, escala * Parametros.FACTOR_CONFIABILIDAD);
     }
 
     public double tiempoReparacion() {

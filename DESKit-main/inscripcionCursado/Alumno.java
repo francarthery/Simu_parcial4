@@ -27,6 +27,18 @@ public class Alumno {
         this.horaInicioAtencion = hora;
     }
 
+    public double horaPrimerIntento() {
+        //1er año: su primer intento es cuando llega a Alumnado. Años superiores: cuando entra al sistema
+        if (tipoAlumno == TipoAlumno.PRIMERO) {
+            return horaLlegadaAlumnado;
+        }
+        return horaArribo;
+    }
+
+    public double tiempoHastaQuedarInscripto() {
+        return horaInscripcion - horaPrimerIntento();
+    }
+
     public double tiempoDeEsperaEnCola() {
         return horaInicioAtencion - horaLlegadaAlumnado; //Es 0 si lo atienden apenas llega
     }

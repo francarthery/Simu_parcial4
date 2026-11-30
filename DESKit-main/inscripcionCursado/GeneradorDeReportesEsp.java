@@ -20,6 +20,18 @@ public class GeneradorDeReportesEsp extends GeneradorDeReportes {
         longitudPromedioCola(contadoresEsp);
         porcentajeTiempoServidorCaido(contadoresEsp);
         tiempoPromedioEsperaEnCola(contadoresEsp);
+        superioresInscriptosSysacad(contadoresEsp);
+        superioresInscriptosAlumnado(contadoresEsp);
+    }
+
+    private void superioresInscriptosSysacad(ContadoresEstadisticosEsp contadores) {
+        System.out.printf("Alumnos de años superiores inscriptos a través del SYSACAD: %d%n",
+                contadores.getCantidadSuperioresInscriptosSysacad());
+    }
+
+    private void superioresInscriptosAlumnado(ContadoresEstadisticosEsp contadores) {
+        System.out.printf("Alumnos de años superiores inscriptos a través de Alumnado: %d%n",
+                contadores.getCantidadSuperioresInscriptosAlumnado());
     }
 
     private void tiempoPromedioHastaQuedarInscripto(ContadoresEstadisticosEsp contadores) {
@@ -32,14 +44,17 @@ public class GeneradorDeReportesEsp extends GeneradorDeReportes {
         System.out.printf("Tiempo promedio hasta quedar inscripto: %.2f min%n", promedio);
     }
 
+    //Los porcentajes se calculan sobre los alumnos que llegaron al sistema, como en SIMIO (TotalAlumnos)
+
     private void porcentajeInscriptosDia1(ContadoresEstadisticosEsp contadores) {
-        double porcentaje = 100.0 * contadores.getCantidadAlumnosInscriptosDia1() / Parametros.TOTAL_ALUMNOS;
+        double porcentaje = 100.0 * contadores.getCantidadAlumnosInscriptosDia1() / contadores.getCantidadAlumnosArribados();
         System.out.printf("Porcentaje de alumnos inscriptos al finalizar el día 1: %.2f %%%n", porcentaje);
     }
 
     private void porcentajeNoInscriptosDia5(ContadoresEstadisticosEsp contadores) {
-        int noInscriptos = Parametros.TOTAL_ALUMNOS - contadores.getCantidadAlumnosInscriptosTotal();
-        double porcentaje = 100.0 * noInscriptos / Parametros.TOTAL_ALUMNOS;
+        int arribados = contadores.getCantidadAlumnosArribados();
+        int noInscriptos = arribados - contadores.getCantidadAlumnosInscriptosTotal();
+        double porcentaje = 100.0 * noInscriptos / arribados;
         System.out.printf("Porcentaje de alumnos no inscriptos al cierre del día 5: %.2f %%%n", porcentaje);
     }
 

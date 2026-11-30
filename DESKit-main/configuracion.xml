@@ -10,9 +10,9 @@
         <metodoTiempo>tiempoInicioSimulacion</metodoTiempo>
     </eventoInicial>
     <condicionFin>
-        <!-- Cierre de Alumnado del día 5 (20:00) = Parametros.FIN_SIMULACION -->
+        <!-- Medianoche del día 5 (112 horas desde las 8:00 del día 1) = Parametros.FIN_SIMULACION -->
         <tipo>tiempo</tipo>
-        <valor>6480</valor>
+        <valor>6720</valor>
         <metodoContador></metodoContador>
     </condicionFin>
 </simulacion>

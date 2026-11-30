@@ -40,7 +40,8 @@ public class FinDeAtencion extends Evento {
         Cola cola = modeloEsp.getCola();
 
         alumno.inscribir(t);
-        contadoresEsp.registrarInscripcion(t - alumno.getHoraArribo(), t < Parametros.FIN_DIA_1);
+        contadoresEsp.registrarInscripcion(alumno.tiempoHastaQuedarInscripto(), t < Parametros.FIN_DIA_1);
+        contadoresEsp.registrarInscripcionAlumnado(alumno.getTipoAlumno());
 
         if (!cola.estaVacia()) {
             //remueve un alumno de la cola: el empleado pasa directo a atender al siguiente

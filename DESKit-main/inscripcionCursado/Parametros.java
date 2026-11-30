@@ -24,8 +24,8 @@ public final class Parametros {
     public static final List<FranjaHoraria> FRANJAS = List.of(
             new FranjaHoraria(120, 300),   // de 10:00 a 13:00
             new FranjaHoraria(420, 720));  // de 15:00 a 20:00
-    // Fin de la simulación: cierre de Alumnado del día 5 (20:00)
-    public static final double FIN_SIMULACION = (DIAS - 1) * MINUTOS_POR_DIA + 720;
+    // Fin de la simulación: medianoche del día 5, como en SIMIO (112 horas desde las 8:00 del día 1)
+    public static final double FIN_SIMULACION = DIAS * MINUTOS_POR_DIA - HORA_INICIO_RELOJ;
     // Período pico: de 8:00 a 12:00 del día 1
     public static final double LIMITE_PICO = 240;
     // Fin del día 1 (medianoche), para contar los inscriptos del día 1
@@ -38,17 +38,17 @@ public final class Parametros {
     // ---------------- Factores experimentales (caso base) ----------------
     // El diseño de experimentos se hace en SIMIO; acá quedan los valores del caso base.
     // Cantidad de empleados de Alumnado
-    public static final int EMPLEADOS = 2;
-    // Tiempo entre fallas ~ Weibull(forma, escala * FACTOR_FALLAS) según el período vigente.
-    // FACTOR_FALLAS multiplica la escala de los dos períodos (como en SIMIO).
-    public static final double FACTOR_FALLAS = 0.1;
+    public static final int EMPLEADOS = 4;
+    // Tiempo entre fallas ~ Weibull(forma, escala * FACTOR_CONFIABILIDAD) según el período vigente.
+    // FACTOR_CONFIABILIDAD multiplica la escala de los dos períodos (FactorConfiabilidad en SIMIO).
+    public static final double FACTOR_CONFIABILIDAD = 3;
     public static final double FORMA_FALLAS = 0.75;
     public static final double ESCALA_FALLA_PICO = 5;
     public static final double ESCALA_FALLA_RESTO = 100;
     // Tiempo de reparación ~ Lognormal con los parámetros de la normal subyacente (ln X),
     // igual que Random.Lognormal(normalMean, normalStdDev) de SIMIO
-    public static final double REPARACION_NORMAL_MEDIA = 3.254;
-    public static final double REPARACION_NORMAL_DESV = 2.288; // en SIMIO figura 2.88 (error de tipeo)
+    public static final double REPARACION_NORMAL_MEDIA = 2.768;
+    public static final double REPARACION_NORMAL_DESV = 1.177; // en SIMIO figura 2.88 (error de tipeo)
 
     // ---------------- Arribos: exponenciales, se cargan las medias (como en SIMIO) ----------------
     public static final double MEDIA_ARRIBO_PICO = 0.09375;   // años superiores, período pico
@@ -56,7 +56,7 @@ public final class Parametros {
     public static final double MEDIA_ARRIBO_PRIMERO = 15.679; // 1er año
 
     // ---------------- Reintentos y decisión de ir a Alumnado ----------------
-    public static final double PROB_REINTENTAR = 0.6627;      // X
+    public static final double PROB_REINTENTAR = 0.667;       // X
     public static final double PROB_PROXIMA_FRANJA = 0.5;     // q
     // Tiempo entre reintentos ~ Triangular(min, moda, max) = (aReintento, cReintento, bReintento) en SIMIO
     public static final double REINTENTO_MIN = 1, REINTENTO_MODA = 3, REINTENTO_MAX = 10;
@@ -65,5 +65,5 @@ public final class Parametros {
 
     // ---------------- Alumnado ----------------
     // Tiempo de atención ~ Uniforme(min, max)
-    public static final double TIEMPO_ATENCION_MIN = 1, TIEMPO_ATENCION_MAX = 15;
+    public static final double TIEMPO_ATENCION_MIN = 1, TIEMPO_ATENCION_MAX = 8;
 }
