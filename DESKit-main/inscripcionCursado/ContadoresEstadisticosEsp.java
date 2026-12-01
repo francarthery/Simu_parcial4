@@ -11,8 +11,6 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
     private int cantidadAlumnosArribadosSuperior;
     private int cantidadAlumnosInscriptosTotal; // Suma cuando el alumno queda inscripto
     // No inscriptos al cierre del día 5 = cantidadAlumnosArribados - cantidadAlumnosInscriptosTotal (como en SIMIO).
-    private int cantidadSuperioresInscriptosSysacad; // Alumnos de años superiores que se inscriben online
-    private int cantidadSuperioresInscriptosAlumnado; // Alumnos de años superiores que se inscriben en Alumnado
     private double tiempoServidorCaido; // Se guarda al cerrar las mediciones, contando la caída en curso
     private double areaCola; // Se guarda al cerrar las mediciones. Longitud promedio = areaCola / tiempoFinMediciones
     private double tiempoFinMediciones;
@@ -31,8 +29,6 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
         this.cantidadAlumnosInscriptosTotal = 0;
         this.cantidadAlumnosArribadosPrimero = 0;
         this.cantidadAlumnosArribadosSuperior = 0;
-        this.cantidadSuperioresInscriptosSysacad = 0;
-        this.cantidadSuperioresInscriptosAlumnado = 0;
     }
 
     public void cerrarMediciones(ServidorOnline servidor, Cola cola, double tiempoActual) {
@@ -62,22 +58,6 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
         this.cantidadAlumnosInscriptosTotal++;
         if (esDia1) {
             this.cantidadAlumnosInscriptosDia1++;
-        }
-    }
-
-    public void registrarInscripcionSysacad() {
-        if (medicionesCerradas) {
-            return;
-        }
-        this.cantidadSuperioresInscriptosSysacad++; // Online solo se inscriben los de años superiores
-    }
-
-    public void registrarInscripcionAlumnado(TipoAlumno tipo) {
-        if (medicionesCerradas) {
-            return;
-        }
-        if (tipo == TipoAlumno.REGULAR) {
-            this.cantidadSuperioresInscriptosAlumnado++;
         }
     }
 
@@ -119,14 +99,6 @@ public class ContadoresEstadisticosEsp extends ContadoresEstadisticos {
 
     public int getCantidadAlumnosInscriptosTotal() {
         return cantidadAlumnosInscriptosTotal;
-    }
-
-    public int getCantidadSuperioresInscriptosSysacad() {
-        return cantidadSuperioresInscriptosSysacad;
-    }
-
-    public int getCantidadSuperioresInscriptosAlumnado() {
-        return cantidadSuperioresInscriptosAlumnado;
     }
 
     public double getTiempoServidorCaido() {

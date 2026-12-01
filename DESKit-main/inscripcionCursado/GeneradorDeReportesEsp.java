@@ -15,23 +15,12 @@ public class GeneradorDeReportesEsp extends GeneradorDeReportes {
         }
 
         tiempoPromedioHastaQuedarInscripto(contadoresEsp);
-        porcentajeInscriptosDia1(contadoresEsp);
-        porcentajeNoInscriptosDia5(contadoresEsp);
-        longitudPromedioCola(contadoresEsp);
-        porcentajeTiempoServidorCaido(contadoresEsp);
+        tiempoTotalServidorCaido(contadoresEsp);
         tiempoPromedioEsperaEnCola(contadoresEsp);
-        superioresInscriptosSysacad(contadoresEsp);
-        superioresInscriptosAlumnado(contadoresEsp);
-    }
-
-    private void superioresInscriptosSysacad(ContadoresEstadisticosEsp contadores) {
-        System.out.printf("Alumnos de años superiores inscriptos a través del SYSACAD: %d%n",
-                contadores.getCantidadSuperioresInscriptosSysacad());
-    }
-
-    private void superioresInscriptosAlumnado(ContadoresEstadisticosEsp contadores) {
-        System.out.printf("Alumnos de años superiores inscriptos a través de Alumnado: %d%n",
-                contadores.getCantidadSuperioresInscriptosAlumnado());
+        //Salidas que se sacaron del estudio (quedan las 3 de arriba)
+        //porcentajeInscriptosDia1(contadoresEsp);
+        //porcentajeNoInscriptosDia5(contadoresEsp);
+        //longitudPromedioCola(contadoresEsp);
     }
 
     private void tiempoPromedioHastaQuedarInscripto(ContadoresEstadisticosEsp contadores) {
@@ -63,9 +52,10 @@ public class GeneradorDeReportesEsp extends GeneradorDeReportes {
         System.out.printf("Longitud promedio de la cola de Alumnado: %.2f alumnos%n", promedio);
     }
 
-    private void porcentajeTiempoServidorCaido(ContadoresEstadisticosEsp contadores) {
-        double porcentaje = 100.0 * contadores.getTiempoServidorCaido() / contadores.getTiempoFinMediciones();
-        System.out.printf("Porcentaje de tiempo con el servidor online caído: %.2f %%%n", porcentaje);
+    private void tiempoTotalServidorCaido(ContadoresEstadisticosEsp contadores) {
+        //En horas, como TiempoTotalServidorCaido en SIMIO (el reloj del DESKit está en minutos)
+        double horas = contadores.getTiempoServidorCaido() / 60;
+        System.out.printf("Tiempo total con el servidor online caído: %.2f h%n", horas);
     }
 
     private void tiempoPromedioEsperaEnCola(ContadoresEstadisticosEsp contadores) {

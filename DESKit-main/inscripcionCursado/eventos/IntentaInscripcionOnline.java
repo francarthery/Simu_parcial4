@@ -35,9 +35,7 @@ public class IntentaInscripcionOnline extends Evento {
         if (modeloEsp.getServidorOnline().estaDisponible()) {
             //se inscribe online
             alumno.inscribir(t);
-            contadoresEsp.registrarInscripcion(alumno.tiempoHastaQuedarInscripto(), t < Parametros.FIN_DIA_1);
-            contadoresEsp.registrarInscripcionSysacad();
-        } else if (libreriaEsp.decideReintentar()) {
+            contadoresEsp.registrarInscripcion(alumno.tiempoHastaQuedarInscripto(), t < Parametros.FIN_DIA_1);        } else if (libreriaEsp.decideReintentar()) {
             eventos.agregar(new IntentaInscripcionOnline(libreriaEsp.tiempoEntreReintentos(), alumno)); // t2
         } else {
             //decide ir a alumnado

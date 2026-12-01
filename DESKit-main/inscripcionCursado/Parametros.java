@@ -36,18 +36,15 @@ public final class Parametros {
     public static final long SEMILLA = Long.getLong("semilla", 2026);
 
     // ---------------- Factores experimentales (caso base) ----------------
-    // El diseño de experimentos se hace en SIMIO; acá quedan los valores del caso base.
-    // Cantidad de empleados de Alumnado
+
     public static final int EMPLEADOS = 4;
-    // Tiempo entre fallas ~ Weibull(forma, escala * FACTOR_CONFIABILIDAD) según el período vigente.
-    // FACTOR_CONFIABILIDAD multiplica la escala de los dos períodos (FactorConfiabilidad en SIMIO).
+
     public static final double FACTOR_CONFIABILIDAD = 3;
     public static final double FORMA_FALLAS = 0.75;
     public static final double ESCALA_FALLA_PICO = 5;
     public static final double ESCALA_FALLA_RESTO = 100;
-    // Tiempo de reparación ~ Lognormal con los parámetros de la normal subyacente (ln X),
-    // igual que Random.Lognormal(normalMean, normalStdDev) de SIMIO
-    public static final double REPARACION_NORMAL_MEDIA = 2.768;
+
+    public static final double REPARACION_NORMAL_MEDIA = 2.708;
     public static final double REPARACION_NORMAL_DESV = 1.177; // en SIMIO figura 2.88 (error de tipeo)
 
     // ---------------- Arribos: exponenciales, se cargan las medias (como en SIMIO) ----------------
@@ -58,9 +55,7 @@ public final class Parametros {
     // ---------------- Reintentos y decisión de ir a Alumnado ----------------
     public static final double PROB_REINTENTAR = 0.667;       // X
     public static final double PROB_PROXIMA_FRANJA = 0.5;     // q
-    // Tiempo entre reintentos ~ Triangular(min, moda, max) = (aReintento, cReintento, bReintento) en SIMIO
     public static final double REINTENTO_MIN = 1, REINTENTO_MODA = 3, REINTENTO_MAX = 10;
-    // Tiempo de traslado a Alumnado (años superiores) ~ Triangular(min, moda, max). Los de 1er año no tienen traslado.
     public static final double TRASLADO_MIN = 19, TRASLADO_MODA = 25, TRASLADO_MAX = 30;
 
     // ---------------- Alumnado ----------------

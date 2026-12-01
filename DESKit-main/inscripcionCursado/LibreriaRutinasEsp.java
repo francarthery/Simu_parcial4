@@ -14,18 +14,17 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     }
 
     public double distUniforme(double a, double b) {
-        // Distribución uniforme entre a y b
+        // Distribucion uniforme entre a y b
         return a + (b - a) * generarNumeroAleatorio();
     }
 
     public double distExponencial(double lambda) {
-        // Distribución exponencial con tasa lambda (media = 1 / lambda).
-        // Se usa 1 - R para no calcular nunca log(0).
+        // Distribucion exponencial con tasa lambda (media = 1 / lambda).
         return -Math.log(1 - generarNumeroAleatorio()) / lambda;
     }
 
     public double distTriangular(double min, double moda, double max) {
-        // Distribución triangular por transformada inversa
+        // Distribucion triangular por transformada inversa
         double r = generarNumeroAleatorio();
         double fModa = (moda - min) / (max - min); // F(moda)
         if (r < fModa) {
@@ -36,12 +35,12 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     }
 
     public double distWeibull(double forma, double escala) {
-        // Distribución Weibull por transformada inversa, con el mismo orden que Random.Weibull(shape, scale) de SIMIO
+        // Distribucion Weibull por transformada inversa, con el mismo orden que Random.Weibull(shape, scale) de SIMIO
         return escala * Math.pow(-Math.log(1 - generarNumeroAleatorio()), 1 / forma);
     }
 
     public double distNormal(double media, double desv) {
-        // Distribución normal por el método de Box-Muller
+        // Distribucion normal por el método de Box-Muller
         double r1 = 1 - generarNumeroAleatorio(); // en (0, 1] para no calcular log(0)
         double r2 = generarNumeroAleatorio();
         double z = Math.sqrt(-2 * Math.log(r1)) * Math.cos(2 * Math.PI * r2);
@@ -49,7 +48,7 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     }
 
     public double distLognormal(double normalMedia, double normalDesv) {
-        // Distribución log-normal: X = e^N, con N ~ Normal(normalMedia, normalDesv).
+        // Distribucion log-normal: X = e^N, con N ~ Normal(normalMedia, normalDesv).
         // Recibe los parámetros de la normal subyacente, igual que Random.Lognormal(normalMean, normalStdDev) de SIMIO
         return Math.exp(distNormal(normalMedia, normalDesv));
     }
@@ -107,9 +106,7 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     }
 
     public double minutoDeAtencionDiaSiguiente() {
-        // Para el que va al día hábil siguiente: en qué minuto del horario de atención llega,
-        // contando solo los minutos con Alumnado abierto (igual que Random.Uniform(0, 8) horas en SIMIO).
-        // Ejemplo: 0 a 180 cae en la franja de la mañana, 180 a 480 en la de la tarde.
+        //Para el que va al dia habil siguiente, en que minuto del horario de atencion llega,
         double minutosAbierto = 0;
         for (FranjaHoraria franja : Parametros.FRANJAS) {
             minutosAbierto += franja.getHasta() - franja.getDesde();
@@ -118,11 +115,7 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     }
 
     public double momentoLlegadaAlumnado(double t, TipoAlumno tipo, Alumnado alumnado) {
-        // Función "Momento de llegada a Alumnado" del MD. Misma lógica que el proceso Calcular_Traslado de SIMIO:
-        // - 1er año: sin traslado y siempre en la próxima franja.
-        // - Años superiores, con probabilidad q: llega tras el traslado; si Alumnado está cerrado, espera la apertura.
-        // - Años superiores, con probabilidad 1 - q: llega en un momento al azar del horario del día siguiente.
-        // Devuelve un valor del reloj; en el evento, t3 = momentoLlegadaAlumnado(...) - t.
+        //Funcion "Momento de llegada a Alumnado" del MD. Misma logica que el proceso Calcular_Traslado de SIMIO:
         if (tipo == TipoAlumno.PRIMERO) {
             return alumnado.ajustarAlHorario(t);
         }
@@ -133,7 +126,7 @@ public class LibreriaRutinasEsp extends LibreriaDeRutinas {
     }
 
     private double inicioDelDiaSiguiente(double t) {
-        // Valor del reloj a las 8:00 del día calendario siguiente. Como en SIMIO, el día cambia a la medianoche:
+        // Valor del reloj a las 8:00 del dia calendario siguiente. Como en SIMIO, el dia cambia a la medianoche:
         // si intenta a las 3 de la mañana, el "día siguiente" es el que empieza la medianoche siguiente.
         double diaCalendario = Math.floor((t + Parametros.HORA_INICIO_RELOJ) / Parametros.MINUTOS_POR_DIA);
         return (diaCalendario + 1) * Parametros.MINUTOS_POR_DIA;

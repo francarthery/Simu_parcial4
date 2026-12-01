@@ -41,8 +41,6 @@ public class FinDeAtencion extends Evento {
 
         alumno.inscribir(t);
         contadoresEsp.registrarInscripcion(alumno.tiempoHastaQuedarInscripto(), t < Parametros.FIN_DIA_1);
-        contadoresEsp.registrarInscripcionAlumnado(alumno.getTipoAlumno());
-
         if (!cola.estaVacia()) {
             //remueve un alumno de la cola: el empleado pasa directo a atender al siguiente
             Alumno siguiente = cola.desencolar(t);

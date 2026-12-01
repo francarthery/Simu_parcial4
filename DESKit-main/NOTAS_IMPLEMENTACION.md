@@ -135,10 +135,11 @@ evento no sume nada, después del cierre los contadores ignoran cualquier regist
 - **Primer arribo de cada tipo a las 8:00.** El primer alumno de 1er año y el primero de
   años superiores llegan en t = 0, como en SIMIO (el *Time Offset* de los dos Sources es 0).
   Los siguientes llegan según el tiempo entre arribos.
-- **Porcentajes sobre los alumnos que llegaron.** El porcentaje de inscriptos al fin del
-  día 1 y el de no inscriptos al cierre del día 5 se calculan sobre los alumnos que
-  llegaron al sistema durante la simulación, igual que en SIMIO (`TotalAlumnos`). Con los
-  tiempos entre arribos de 1er año, no todos los 469 alumnos alcanzan a llegar en los 5 días.
+- **Salidas del reporte.** El reporte muestra las 3 salidas finales: tiempo promedio hasta
+  quedar inscripto, tiempo total con el servidor caído (en horas, como SIMIO) y tiempo promedio
+  de espera en cola. Las 3 salidas que se sacaron del estudio (porcentaje de inscriptos al fin
+  del día 1, porcentaje de no inscriptos al cierre del día 5 y longitud promedio de la cola)
+  quedan comentadas en `GeneradorDeReportesEsp`.
 - **Alumnado atiende a toda la fila al terminar la franja.** No ingresan alumnos nuevos,
   pero se sigue atendiendo hasta vaciar la fila, aunque eso se extienda fuera del horario.
   Es lo mismo que hace SIMIO, donde el Server de Alumnado tiene capacidad fija y el horario
